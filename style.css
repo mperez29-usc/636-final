@@ -1,0 +1,269 @@
+/* ---------- Theme (UI colors; map colors are in config.js) ---------- */
+:root {
+  --bg: #f4f1ea;
+  --text: #1f1f1f;
+  --muted: #666;
+  --accent: #e63946;
+  --panel-bg: rgba(255, 255, 255, 0.94);
+  --dark-bg: #121417;
+  --dark-text: #ecebe8;
+  --font-body: Georgia, "Times New Roman", serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* ---------- Map ---------- */
+#map {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: #ddd;
+  transition: filter 0.8s ease;
+}
+
+/* Grey base map: only the tiles are greyed, not the route or houses */
+#map .leaflet-tile-pane {
+  filter: grayscale(1);
+  transition: filter 0.8s ease, opacity 0.8s ease;
+}
+
+/* Extra fade on slider slides */
+#map.dimmed .leaflet-tile-pane {
+  filter: grayscale(1) contrast(0.75) brightness(1.05);
+  opacity: 0.55;
+}
+
+#map.blurred { filter: blur(6px); }
+
+/* ---------- Full-screen slides ---------- */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 6rem;
+  background: var(--bg);
+  transition: opacity 0.6s ease, background 0.6s ease, color 0.6s ease;
+  overflow-y: auto;
+}
+.screen.hidden { opacity: 0; pointer-events: none; }
+.screen.dark { background: var(--dark-bg); color: var(--dark-text); }
+
+.screen-inner {
+  max-width: 760px;
+  width: 100%;
+  animation: fadeUp 0.6s ease both;
+}
+.screen-title { text-align: center; }
+.screen-title h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); margin: 0 0 0.5rem; line-height: 1.05; }
+.screen-title .subtitle { font-size: 1.3rem; color: var(--muted); margin: 0 0 1.5rem; }
+.screen-title .byline { font-family: var(--font-ui); font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.screen h2 { font-size: 2rem; margin: 0 0 1rem; }
+.screen p { font-size: 1.15rem; line-height: 1.6; }
+.screen.dark p { color: #c9c7c2; }
+
+/* ---------- Map text panel (middle left) ---------- */
+.panel {
+  position: fixed;
+  left: 2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(380px, 38vw);
+  z-index: 700;
+  background: var(--panel-bg);
+  padding: 1.5rem 1.75rem;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.panel.hidden { opacity: 0; pointer-events: none; transform: translate(-16px, -50%); }
+.panel h2 { margin: 0 0 0.6rem; font-size: 1.5rem; }
+.panel p { margin: 0 0 0.6rem; line-height: 1.55; }
+.panel-inner { animation: fadeUp 0.5s ease both; }
+
+/* ---------- Route slider (vertical: bottom = south) ---------- */
+.slider-wrap {
+  position: fixed;
+  right: 2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 60vh;
+  z-index: 750;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.6rem;
+  background: var(--panel-bg);
+  border-radius: 999px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+  font-family: var(--font-ui);
+  transition: opacity 0.5s ease;
+}
+.slider-wrap.hidden { opacity: 0; pointer-events: none; }
+.slider-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+
+#route-slider {
+  writing-mode: vertical-lr;
+  direction: rtl;           /* min at the bottom, max at the top */
+  flex: 1;
+  width: 28px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: grab;
+}
+#route-slider:disabled { cursor: wait; opacity: 0.5; }
+
+/* ---------- Legend ---------- */
+.legend {
+  position: fixed;
+  left: 50%;
+  bottom: 2rem;
+  transform: translateX(-50%);
+  z-index: 700;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.7rem 1rem 0.75rem;
+  background: var(--panel-bg);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  transition: opacity 0.5s ease;
+}
+.legend.hidden { opacity: 0; pointer-events: none; }
+.legend-title { font-weight: 700; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.legend-grid { display: grid; gap: 0.25rem 0.9rem; align-items: center; }
+.legend-col { font-weight: 600; text-align: center; }
+.legend-row { color: var(--muted); }
+.legend-cell { display: flex; justify-content: center; }
+.legend-item { display: flex; align-items: center; gap: 0.4rem; }
+.legend-extra { padding-top: 0.45rem; border-top: 1px solid rgba(0, 0, 0, 0.1); }
+.swatch { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
+.swatch-sq { width: 16px; height: 12px; border-radius: 3px; }
+.swatch-dotted { background: transparent; border: 1.5px dashed; }
+
+/* ---------- Place names ---------- */
+/* Labels beside the route on zoomed-out slides */
+.place-label-wrap { background: none; border: none; }
+.place-label {
+  display: inline-block;
+  transform: translate(16px, -50%);
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1b4f91;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff;
+  pointer-events: none;
+}
+
+/* "You are here" chip at the top while traveling the route */
+.place-chip {
+  position: fixed;
+  top: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 750;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.55rem 1.4rem 0.6rem;
+  background: var(--panel-bg);
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  font-family: var(--font-ui);
+  text-align: center;
+  transition: opacity 0.4s ease;
+}
+.place-chip.hidden { opacity: 0; pointer-events: none; }
+.place-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1b4f91;
+}
+.place-name.changed { animation: fadeUp 0.4s ease both; }
+.place-sub { font-size: 0.75rem; color: var(--muted); }
+.place-sub:empty { display: none; }
+
+/* ---------- Statistics ---------- */
+.stat-total { font-family: var(--font-ui); margin: 1.5rem 0 1.5rem; }
+.stat-head { font-family: var(--font-ui); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; margin: 1.5rem 0 0.75rem; }
+.stat-note { font-family: var(--font-ui); font-size: 0.95rem !important; opacity: 0.75; margin-top: 1.5rem; }
+.stat-big { font-size: 4rem; font-weight: 700; margin-right: 0.5rem; }
+.stats { display: grid; gap: 1.1rem; font-family: var(--font-ui); }
+.stat-row { display: grid; grid-template-columns: 170px 1fr 110px; align-items: center; gap: 1rem; }
+.stat-label { display: flex; align-items: center; gap: 0.5rem; }
+.stat-bar { height: 14px; background: rgba(255, 255, 255, 0.1); border-radius: 7px; overflow: hidden; }
+.stat-fill { height: 100%; border-radius: 7px; animation: grow 1.2s ease both; transform-origin: left; }
+.stat-value { text-align: right; font-weight: 700; }
+.stat-value span { font-weight: 400; opacity: 0.7; }
+
+/* ---------- Navigation ---------- */
+.nav {
+  position: fixed;
+  bottom: 2.5rem;
+  z-index: 1100;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.5rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  transition: background 0.3s ease, opacity 0.3s ease, transform 0.2s ease;
+}
+.nav:hover:not(:disabled) { transform: scale(1.06); }
+.nav:disabled { background: #b8b8b8; cursor: not-allowed; opacity: 0.7; box-shadow: none; }
+.nav.hidden { opacity: 0; pointer-events: none; }
+.nav-next { right: 1.75rem; }
+.nav-prev { left: 1.75rem; }
+
+.counter {
+  position: fixed;
+  top: 1rem;
+  right: 1.25rem;
+  z-index: 1100;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+body[data-theme="dark"] .counter { color: #888; }
+
+/* Keep Leaflet attribution clear of the arrows */
+.leaflet-control-attribution { margin-right: 6rem !important; }
+
+/* ---------- Animations ---------- */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 700px) {
+  .screen { padding: 3rem 1.5rem 7rem; align-items: flex-start; }
+  .panel { left: 1rem; right: 1rem; top: 1rem; width: auto; transform: none; max-height: 40vh; overflow-y: auto; }
+  .panel.hidden { transform: translateY(-12px); }
+  .slider-wrap { right: 1rem; height: 45vh; top: auto; bottom: 7rem; transform: none; }
+  .stat-row { grid-template-columns: 1fr 80px; }
+  .stat-bar { grid-column: 1 / -1; grid-row: 2; }
+  .place-chip { top: auto; bottom: 7.5rem; left: 1rem; transform: none; }
+  .legend { flex-wrap: wrap; justify-content: center; width: calc(100% - 10rem); border-radius: 14px; }
+}

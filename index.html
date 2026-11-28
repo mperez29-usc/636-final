@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The I-710 Extension</title>
+
+  <!-- Leaflet map library -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- The one map used by every map slide -->
+  <div id="map" aria-label="Map of the proposed I-710 extension"></div>
+
+  <!-- Full-screen slides: title, text, statistics, credits -->
+  <section id="screen" class="screen"></section>
+
+  <!-- Text box on the middle left of map slides -->
+  <aside id="panel" class="panel hidden"></aside>
+
+  <!-- Route slider (bottom = south, top = north) -->
+  <div id="slider-wrap" class="slider-wrap hidden">
+    <span class="slider-label">N</span>
+    <input type="range" id="route-slider" min="0" max="1000" value="0"
+           aria-label="Travel along the route from south to north" />
+    <span class="slider-label">S</span>
+  </div>
+
+  <!-- Current city/neighborhood while traveling the route -->
+  <div id="place" class="place-chip hidden" aria-live="polite">
+    <span class="place-name"></span>
+    <span class="place-sub"></span>
+  </div>
+
+  <!-- Status legend -->
+  <div id="legend" class="legend hidden"></div>
+
+  <!-- Navigation -->
+  <button id="prev" class="nav nav-prev" aria-label="Previous slide">&#8592;</button>
+  <button id="next" class="nav nav-next" aria-label="Next slide">&#8594;</button>
+  <div id="counter" class="counter"></div>
+
+  <script src="config.js"></script>
+  <script src="story.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

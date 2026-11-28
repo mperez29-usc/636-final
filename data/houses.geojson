@@ -1,0 +1,646 @@
+{
+ "type": "FeatureCollection",
+ "name": "houses (placeholder)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H001",
+    "status": "occupied",
+    "address": "Placeholder house 1",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.159796,
+     34.074195
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H002",
+    "status": "vacant",
+    "address": "Placeholder house 2",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.160285,
+     34.075715
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H003",
+    "status": "vacant",
+    "address": "Placeholder house 3",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.160147,
+     34.077777
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H004",
+    "status": "occupied",
+    "address": "Placeholder house 4",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.162494,
+     34.079424
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H005",
+    "status": "renovating",
+    "address": "Placeholder house 5",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.159856,
+     34.080769
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H006",
+    "status": "renovating",
+    "address": "Placeholder house 6",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.160349,
+     34.08254
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H007",
+    "status": "occupied",
+    "address": "Placeholder house 7",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.160745,
+     34.084282
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H008",
+    "status": "occupied",
+    "address": "Placeholder house 8",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.162536,
+     34.08595
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H009",
+    "status": "occupied",
+    "address": "Placeholder house 9",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.160465,
+     34.087701
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H010",
+    "status": "renovating",
+    "address": "Placeholder house 10",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.162436,
+     34.08992
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H011",
+    "status": "occupied",
+    "address": "Placeholder house 11",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.160613,
+     34.091403
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H012",
+    "status": "occupied",
+    "address": "Placeholder house 12",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.16015,
+     34.093244
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H013",
+    "status": "occupied",
+    "address": "Placeholder house 13",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.162855,
+     34.09473
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H014",
+    "status": "vacant",
+    "address": "Placeholder house 14",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.16089,
+     34.09676
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H015",
+    "status": "occupied",
+    "address": "Placeholder house 15",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.16244,
+     34.098626
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H016",
+    "status": "vacant",
+    "address": "Placeholder house 16",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.162779,
+     34.099894
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H017",
+    "status": "vacant",
+    "address": "Placeholder house 17",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.161874,
+     34.102143
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H018",
+    "status": "occupied",
+    "address": "Placeholder house 18",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.159891,
+     34.103538
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H019",
+    "status": "renovating",
+    "address": "Placeholder house 19",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.161643,
+     34.10491
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H020",
+    "status": "vacant",
+    "address": "Placeholder house 20",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.157946,
+     34.107057
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H021",
+    "status": "occupied",
+    "address": "Placeholder house 21",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.159521,
+     34.108315
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H022",
+    "status": "occupied",
+    "address": "Placeholder house 22",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.155934,
+     34.109783
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H023",
+    "status": "vacant",
+    "address": "Placeholder house 23",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.155074,
+     34.111148
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H024",
+    "status": "renovating",
+    "address": "Placeholder house 24",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.156192,
+     34.11271
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H025",
+    "status": "occupied",
+    "address": "Placeholder house 25",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.156098,
+     34.114082
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H026",
+    "status": "vacant",
+    "address": "Placeholder house 26",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.156244,
+     34.116048
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H027",
+    "status": "occupied",
+    "address": "Placeholder house 27",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.156134,
+     34.117695
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H028",
+    "status": "renovating",
+    "address": "Placeholder house 28",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.153894,
+     34.119342
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H029",
+    "status": "renovating",
+    "address": "Placeholder house 29",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.155323,
+     34.121047
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H030",
+    "status": "vacant",
+    "address": "Placeholder house 30",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.155765,
+     34.123161
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H031",
+    "status": "renovating",
+    "address": "Placeholder house 31",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.153567,
+     34.124649
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H032",
+    "status": "vacant",
+    "address": "Placeholder house 32",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.153456,
+     34.126319
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H033",
+    "status": "vacant",
+    "address": "Placeholder house 33",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.15615,
+     34.128111
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H034",
+    "status": "occupied",
+    "address": "Placeholder house 34",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.155388,
+     34.129684
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H035",
+    "status": "renovating",
+    "address": "Placeholder house 35",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.15432,
+     34.131546
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H036",
+    "status": "occupied",
+    "address": "Placeholder house 36",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.154351,
+     34.133402
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H037",
+    "status": "vacant",
+    "address": "Placeholder house 37",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.155665,
+     34.135048
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H038",
+    "status": "vacant",
+    "address": "Placeholder house 38",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.153676,
+     34.136824
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H039",
+    "status": "renovating",
+    "address": "Placeholder house 39",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.156283,
+     34.138747
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H040",
+    "status": "vacant",
+    "address": "Placeholder house 40",
+    "placeholder": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.154351,
+     34.140509
+    ]
+   }
+  }
+ ]
+}
