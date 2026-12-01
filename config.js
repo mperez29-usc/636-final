@@ -39,12 +39,11 @@ const CONFIG = {
     houseStroke: "#ffffff",   // border around filled houses
     notOwned: "#55606b",      // dotted outline for parcels Caltrans doesn't own
 
-    // Caltrans-owned parcels on the status slides:
-    // one color family per sale status (Type), darker -> lighter by use (UseType)
+    // Caltrans-owned parcels on the status slides: one color per sale status (Type)
     status: {
-      "for-sale": { residential: "#d9480f", nonresidential: "#f28e2b", unknown: "#f7b267" },
-      surplus:    { residential: "#5e3c99", nonresidential: "#8e7dbe", unknown: "#bfaee0" },
-      unknown:    { residential: "#3d5a73", nonresidential: "#7a8a99", unknown: "#aab6c2" }
+      "for-sale": "#f28e2b",
+      surplus:    "#8e7dbe",
+      unknown:    "#7a8a99"
     },
     statusUnknown: "#999999"   // any combination not listed above
   },
@@ -74,6 +73,16 @@ const CONFIG = {
   // Properties shown on hover (the first one that has a value is used)
   addressFields: ["Fullest Address", "SitusFullAddress", "address"],
 
+  // House photos shown as bubbles on slider slides with photos: true.
+  // ain = the parcel's AIN in the parcels file; the bubble points at that parcel.
+  photos: [
+    { file: "pictures/3315_Shefield_Ave.jpg", ain: "5219028903", caption: "3315 Sheffield Ave, El Sereno" },
+    { file: "pictures/1131_Columbia_St.webp", ain: "5317012900", caption: "1131 Columbia St, South Pasadena" },
+    { file: "pictures/215_Madeline_Drive.png", ain: "5719010909", caption: "215 Madeline Dr, Pasadena" }
+    // pictures/2990_Lowell_Ave.png: no 2990 Lowell parcel in the data (nearest: 2970 = 5220027931)
+  ],
+  photoRange: 0.05,   // show a photo while the slider is within this fraction of the route (0.05 = 5%)
+
   // Place names (from the "name" property in cities.geojson)
   places: {
     showLabels: true,          // city labels beside the route on zoomed-out map slides
@@ -83,12 +92,19 @@ const CONFIG = {
     },
     // The route runs along the LA–Alhambra border, partly just outside LA.
     // Route points this close (meters) to a city still count as being in it.
-    snapMeters: 300
+    snapMeters: 300,
+    // Shown instead of the city when the slider sits at the very south / north end
+    // (only on slider slides with endNames: true)
+    endNames: {
+      start: "Interstate 10",
+      end: "Interstate 210"
+    }
   },
 
   houseRadius: 7,             // size of point houses (pixels)
   overviewPadding: [60, 60],   // space around the route in overview views
-  flyDuration: 1.6,            // seconds for zoom animations
+  routeDrawDuration: 1.8,      // seconds for the route to draw itself (route: "draw")
+  flyDuration: 1.6,           // seconds for zoom animations
 
   slider: {
     zoom: 17,                  // zoom level while traveling the route

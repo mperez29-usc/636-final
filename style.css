@@ -66,6 +66,18 @@ html, body {
   width: 100%;
   animation: fadeUp 0.6s ease both;
 }
+/* Text slide with an image on the right (slide option: image) */
+.screen-inner.screen-split {
+  max-width: 1200px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 3rem;
+  align-items: center;
+}
+.split-figure { margin: 0; }
+.split-figure img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); }
+.split-figure figcaption { font-family: var(--font-ui); font-size: 0.85rem; opacity: 0.7; margin-top: 0.6rem; }
+
 .screen-title { text-align: center; }
 .screen-title h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); margin: 0 0 0.5rem; line-height: 1.05; }
 .screen-title .subtitle { font-size: 1.3rem; color: var(--muted); margin: 0 0 1.5rem; }
@@ -73,6 +85,25 @@ html, body {
 .screen h2 { font-size: 2rem; margin: 0 0 1rem; }
 .screen p { font-size: 1.15rem; line-height: 1.6; }
 .screen.dark p { color: #c9c7c2; }
+
+/* Source links (slide option: sources) */
+.screen a.source-link { color: inherit; text-decoration: underline; text-decoration-color: var(--route, #e63946); text-underline-offset: 3px; text-decoration-thickness: 2px; white-space: nowrap; }
+.screen a.source-link:hover { color: #e63946; }
+
+/* Small note at the bottom of a full-screen slide (slide option: footnote) */
+.screen p.screen-footnote {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  width: min(760px, calc(100% - 10rem));   /* stays clear of the arrow buttons */
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  opacity: 0.6;
+}
 
 /* ---------- Map text panel (middle left) ---------- */
 .panel {
@@ -146,11 +177,16 @@ html, body {
 }
 .legend.hidden { opacity: 0; pointer-events: none; }
 .legend-title { font-weight: 700; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.legend-items { display: flex; gap: 1.1rem; flex-wrap: wrap; }
 .legend-grid { display: grid; gap: 0.25rem 0.9rem; align-items: center; }
 .legend-col { font-weight: 600; text-align: center; }
 .legend-row { color: var(--muted); }
 .legend-cell { display: flex; justify-content: center; }
 .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+/* City stats slides: legend in the middle right, stacked */
+.legend.legend-right { left: auto; right: 2rem; bottom: auto; top: 50%; transform: translateY(-50%); }
+.legend.legend-right .legend-items { flex-direction: column; gap: 0.4rem; }
+.legend.no-not-owned .legend-extra { display: none; }
 .legend-extra { padding-top: 0.45rem; border-top: 1px solid rgba(0, 0, 0, 0.1); }
 .swatch { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
 .swatch-sq { width: 16px; height: 12px; border-radius: 3px; }
@@ -202,6 +238,29 @@ html, body {
 .place-name.changed { animation: fadeUp 0.4s ease both; }
 .place-sub { font-size: 0.75rem; color: var(--muted); }
 .place-sub:empty { display: none; }
+
+/* ---------- Per-city stats in the map panel ---------- */
+.panel.panel-stats { width: min(420px, 42vw); max-height: calc(100vh - 4rem); overflow-y: auto; }
+.panel .stat-total { margin: 0.75rem 0 0.5rem; }
+.panel .stat-big { font-size: 2.6rem; }
+.panel .stat-head { margin: 0.9rem 0 0.5rem; }
+.panel .stats { gap: 0.5rem; font-size: 0.85rem; }
+.panel .stat-row { grid-template-columns: 120px 1fr 72px; gap: 0.6rem; }
+.panel .stat-bar { height: 10px; background: rgba(0, 0, 0, 0.08); }
+.panel .stat-note { font-size: 0.8rem !important; margin: 0.9rem 0 0; }
+
+/* ---------- House photo bubbles ---------- */
+.photo-bubble .leaflet-popup-content-wrapper { padding: 6px; border-radius: 12px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
+.photo-bubble .leaflet-popup-content { margin: 0; width: 240px !important; animation: fadeUp 0.35s ease both; }
+.photo-bubble img { display: block; width: 100%; height: 160px; object-fit: cover; border-radius: 8px; }
+/* Side bubble (photos: "side"): a Leaflet tooltip to the left/right of the parcel */
+.leaflet-tooltip.photo-side {
+  width: 240px; padding: 6px; border: none; border-radius: 12px;
+  white-space: normal; color: inherit;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  animation: fadeIn 0.35s ease both;
+}
+.photo-cap { font-family: var(--font-ui); font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.2rem 0.1rem; }
 
 /* ---------- Statistics ---------- */
 .stat-total { font-family: var(--font-ui); margin: 1.5rem 0 1.5rem; }
@@ -255,6 +314,7 @@ body[data-theme="dark"] .counter { color: #888; }
 /* ---------- Animations ---------- */
 @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 700px) {
@@ -264,6 +324,9 @@ body[data-theme="dark"] .counter { color: #888; }
   .slider-wrap { right: 1rem; height: 45vh; top: auto; bottom: 7rem; transform: none; }
   .stat-row { grid-template-columns: 1fr 80px; }
   .stat-bar { grid-column: 1 / -1; grid-row: 2; }
+  .panel.panel-stats { width: auto; max-height: 45vh; }
+  .screen-inner.screen-split { grid-template-columns: 1fr; gap: 1.5rem; }
+  .legend.legend-right { top: auto; bottom: 2.5rem; right: auto; left: 50%; transform: translateX(-50%); }
   .place-chip { top: auto; bottom: 7.5rem; left: 1rem; transform: none; }
   .legend { flex-wrap: wrap; justify-content: center; width: calc(100% - 10rem); border-radius: 14px; }
 }

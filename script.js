@@ -31,6 +31,8 @@
   let placeLabels = null; // layer group of city labels for zoomed-out slides
   let shownPlace;
   let dottedNotOwned = false; // current slide's map.dottedNotOwned
+  let hideNotOwned = false;   // current slide's map.hideNotOwned
+  let zoomedOut = false;     // current slide shows the whole route (view: "overview")
 
   let current = -1;
   const completed = new Set();  // slider slides already finished
@@ -166,6 +168,32 @@
     return { ...base, weight: 5, opacity: 0.95, dashArray: null };
   }
 
+  // Draw the route from the south end to the north end over `seconds`
+  let routeAnim = 0;
+  function animateRoute(seconds) {
+    const token = ++routeAnim;
+    routeLayer.setLatLngs([]);
+    const start = performance.now() + 300; // short pause before drawing
+    const step = now => {
+      if (token !== routeAnim) return;
+      const f = Math.max(0, Math.min(1, (now - start) / (seconds * 1000)));
+      const eased = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2; // ease in-out
+      const target = eased * routeLength;
+      const pts = [];
+      for (let i = 0; i < routeLine.length && cum[i] <= target; i++) pts.push(routeLine[i]);
+      if (eased > 0) pts.push(pointAt(eased));
+      routeLayer.setLatLngs(pts);
+      if (f < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // Cancel any drawing animation and show the whole route
+  function stopRouteAnimation() {
+    routeAnim++;
+    routeLayer.setLatLngs(routeLine);
+  }
+
   // Point at fraction f (0 = south end, 1 = north end) along the route
   function pointAt(f) {
     const target = Math.max(0, Math.min(1, f)) * routeLength;
@@ -205,6 +233,7 @@
       const polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
       cities.push({ name, polys });
     }
+    for (const h of houses) h.city = cityAt(h.center); // for the per-city stats slides
     placeSamples = [];
     for (let i = 0; i <= PLACE_SAMPLES; i++) placeSamples.push(cityAt(pointAt(i / PLACE_SAMPLES)));
 
@@ -270,13 +299,22 @@
   // Show the city/neighborhood at fraction f along the route in the top chip
   function updatePlace(f) {
     if (!placeSamples.length) return;
-    const city = placeSamples[Math.round(Math.max(0, Math.min(1, f)) * PLACE_SAMPLES)];
+    f = Math.max(0, Math.min(1, f));
+    // At the very ends of the slider (slides with endNames: true), name the freeway there instead
+    const ends = endNamesOn && CONFIG.places && CONFIG.places.endNames || {};
+    const endName = f <= 0 ? ends.start : f >= 1 ? ends.end : null;
+    const city = endName ? "end:" + endName : placeSamples[Math.round(f * PLACE_SAMPLES)];
     if (city === shownPlace) return;
     shownPlace = city;
     if (!city) { els.place.classList.add("hidden"); return; }
-    const zoomed = (CONFIG.places && CONFIG.places.zoomedNames || {})[city] || city;
-    els.placeName.textContent = zoomed;
-    els.placeSub.textContent = zoomed !== city ? "City of " + city : "";
+    if (endName) {
+      els.placeName.textContent = endName;
+      els.placeSub.textContent = "";
+    } else {
+      const zoomed = (CONFIG.places && CONFIG.places.zoomedNames || {})[city] || city;
+      els.placeName.textContent = zoomed;
+      els.placeSub.textContent = zoomed !== city ? "City of " + city : "";
+    }
     els.placeName.classList.remove("changed");
     void els.placeName.offsetWidth; // restart the fade-in
     els.placeName.classList.add("changed");
@@ -294,6 +332,60 @@
     if (!on && map.hasLayer(placeLabels)) map.removeLayer(placeLabels);
   }
 
+  // ---------- House photo bubbles (slider slides) ----------
+  let photosOn = false;   // current slide's map.photos
+  let endNamesOn = false; // current slide's map.endNames
+  let photoEntries = null; // [{ photo, h }] built on first use
+  let shownPhoto = null, photoPopup = null;
+
+  function getPhotoEntries() {
+    if (photoEntries) return photoEntries;
+    photoEntries = [];
+    for (const photo of CONFIG.photos || []) {
+      const h = houses.find(x => x.ain === String(photo.ain));
+      if (h) photoEntries.push({ photo, h });
+      else console.warn("No parcel with AIN", photo.ain, "for photo", photo.file);
+    }
+    return photoEntries;
+  }
+
+  // Show the photo of the house nearest the slider position (if one is close enough)
+  function updatePhotos(f) {
+    if (!photosOn) return closePhoto();
+    const range = CONFIG.photoRange || 0.05;
+    let best = null, bestD = range;
+    for (const e of getPhotoEntries()) {
+      const d = Math.abs(e.h.t - f);
+      if (d < bestD) { bestD = d; best = e; }
+    }
+    if (best === shownPhoto) return;
+    closePhoto();
+    if (!best) return;
+    shownPhoto = best;
+    const { file, caption } = best.photo;
+    const content = `<img src="${file}" alt="${caption || ""}">${caption ? `<div class="photo-cap">${caption}</div>` : ""}`;
+    if (photosOn === "side") {
+      // Beside the parcel, on the side away from the route, so it doesn't cover the parcels along it
+      const right = best.h.center.lng >= pointAt(best.h.t).lng;
+      photoPopup = L.tooltip({ direction: right ? "right" : "left", offset: [right ? 10 : -10, 0],
+                               permanent: true, opacity: 1, className: "photo-bubble photo-side" })
+        .setLatLng(best.h.center)
+        .setContent(content)
+        .addTo(map);
+    } else {
+      photoPopup = L.popup({ closeButton: false, autoPan: false, autoClose: false, closeOnClick: false,
+                             className: "photo-bubble", maxWidth: 260, minWidth: 220, offset: [0, -6] })
+        .setLatLng(best.h.center)
+        .setContent(content)
+        .openOn(map);
+    }
+  }
+
+  function closePhoto() {
+    shownPhoto = null;
+    if (photoPopup) { photoPopup.remove(); photoPopup = null; }
+  }
+
   // ---------- Houses (points or polygons) ----------
   function buildHouses(geo) {
     housesLayer = L.geoJSON(geo, {
@@ -305,12 +397,12 @@
         const use = readKey(p[f2.useField]);
         const sale = readKey(p[f2.saleField]);
         const center = layer.getLatLng ? layer.getLatLng() : layer.getBounds().getCenter();
-        houses.push({ layer, owned, use, sale, t: fractionAlong(center), state: null });
+        houses.push({ layer, ain: String(p.AIN || ""), owned, use, sale, center, city: null, t: fractionAlong(center), state: null });
 
         const fields = CONFIG.addressFields || ["address"];
         const address = fields.map(k => p[k]).find(v => v && String(v).trim());
         const desc = owned
-          ? [CONFIG.useLabels[use] || use, CONFIG.saleLabels[sale] || sale].join(", ")
+          ? CONFIG.saleLabels[sale] || sale
           : CONFIG.notOwnedLabel;
         const label = [address, desc].filter(Boolean).join(" · ");
         if (label) layer.bindTooltip(label, { direction: "top" });
@@ -328,9 +420,8 @@
     return v === true || v === 1 || /^(true|yes|1)$/i.test(String(v).trim());
   }
 
-  function statusColor(sale, use) {
-    const c = CONFIG.colors;
-    return (c.status[sale] && c.status[sale][use]) || c.statusUnknown;
+  function statusColor(sale) {
+    return CONFIG.colors.status[sale] || CONFIG.colors.statusUnknown;
   }
 
   function houseStyle(state, h) {
@@ -346,12 +437,18 @@
     if (state === "outline") {
       return { color: c.houseOutline, weight: 1.5, opacity: 0.9, fillOpacity: 0, dashArray: null };
     }
-    const fill = state === "status" ? statusColor(h.sale, h.use) : c.houseIntact;
-    return { color: c.houseStroke, weight: 1, opacity: 1, fillColor: fill, fillOpacity: 0.9, dashArray: null };
+    const fill = state === "status" ? statusColor(h.sale) : c.houseIntact;
+    // Zoomed out, white edges swamp the tiny parcels, so the edge matches the fill
+    return { color: zoomedOut ? fill : c.houseStroke, weight: 1, opacity: 1, fillColor: fill, fillOpacity: 0.9, dashArray: null };
   }
 
   function setHouseState(h, state) {
-    const key = state + (dottedNotOwned ? "|dotted" : "");
+    // hideNotOwned slides: take parcels Caltrans doesn't own off the map entirely (no hover either)
+    if (!h.owned) {
+      const el = h.layer.getElement && h.layer.getElement();
+      if (el) el.style.display = hideNotOwned ? "none" : "";
+    }
+    const key = state + (dottedNotOwned ? "|dotted" : "") + (zoomedOut ? "|out" : "");
     if (h.state === key) return;
     h.state = key;
     h.layer.setStyle(houseStyle(state, h));
@@ -372,19 +469,12 @@
     }
   }
 
-  // Grid legend: columns = sale status, rows = use type, plus the "not owned" outline
+  // Legend: one swatch per sale status, plus the "not owned" outline
   function buildLegend() {
-    const sales = Object.entries(CONFIG.saleLabels);
-    const uses = Object.entries(CONFIG.useLabels);
-    let grid = `<div class="legend-grid" style="grid-template-columns:auto repeat(${sales.length}, auto)">
-      <span></span>${sales.map(([, l]) => `<span class="legend-col">${l}</span>`).join("")}`;
-    for (const [u, ul] of uses) {
-      grid += `<span class="legend-row">${ul}</span>` + sales.map(([s]) =>
-        `<span class="legend-cell"><span class="swatch swatch-sq" style="background:${statusColor(s, u)}"></span></span>`
-      ).join("");
-    }
-    grid += "</div>";
-    els.legend.innerHTML = `<div class="legend-title">Owned by Caltrans</div>${grid}
+    const items = Object.entries(CONFIG.saleLabels).map(([s, l]) =>
+      `<span class="legend-item"><span class="swatch swatch-sq" style="background:${statusColor(s)}"></span>${l}</span>`
+    ).join("");
+    els.legend.innerHTML = `<div class="legend-title">Owned by Caltrans</div><div class="legend-items">${items}</div>
       <div class="legend-item legend-extra"><span class="swatch swatch-sq swatch-dotted" style="border-color:${CONFIG.colors.notOwned}"></span>${CONFIG.notOwnedLabel}</div>`;
   }
 
@@ -420,13 +510,30 @@
         ${s.subtitle ? `<p class="subtitle">${s.subtitle}</p>` : ""}
         ${s.byline ? `<p class="byline">${s.byline}</p>` : ""}
       </div>`;
+    } else if (s.image) {
+      // Text on the left, image on the right
+      html = `<div class="screen-inner screen-split">
+        <div class="split-text">
+          ${s.heading ? `<h2>${s.heading}</h2>` : ""}
+          ${s.body || ""}
+        </div>
+        <figure class="split-figure">
+          <img src="${s.image}" alt="${s.imageAlt || s.imageCaption || ""}">
+          ${s.imageCaption ? `<figcaption>${s.imageCaption}</figcaption>` : ""}
+        </figure>
+      </div>`;
     } else {
+      // {sources} in the body becomes the slide's list of source links
+      const links = (s.sources || []).map(src =>
+        `<a class="source-link" href="${src.url}" target="_blank" rel="noopener noreferrer">${src.label}</a>`).join(" · ");
       html = `<div class="screen-inner">
         ${s.heading ? `<h2>${s.heading}</h2>` : ""}
-        ${s.body || ""}
+        ${(s.body || "").replace("{sources}", links)}
         ${s.type === "stats" ? renderStats() : ""}
       </div>`;
     }
+    // Optional small note pinned to the bottom of the page
+    if (s.footnote) html += `<p class="screen-footnote">${s.footnote}</p>`;
     els.screen.className = "screen" + (s.theme === "dark" ? " dark" : "");
     els.screen.classList.remove("hidden");
     els.screen.innerHTML = html;
@@ -434,17 +541,26 @@
   }
 
   function renderPanel(s) {
-    if (!s.heading && !s.body) { els.panel.classList.add("hidden"); return; }
+    const city = s.map && s.map.view === "city" ? s.map.city : null;
+    if (!s.heading && !s.body && !city) { els.panel.classList.add("hidden"); return; }
+    const stats = city ? renderStats(houses.filter(h => h.city === city), placeName(city)) : "";
     els.panel.innerHTML = `<div class="panel-inner">
-      ${s.heading ? `<h2>${s.heading}</h2>` : ""}${s.body || ""}</div>`;
+      ${s.heading ? `<h2>${s.heading}</h2>` : ""}${s.body || ""}${stats}</div>`;
+    els.panel.classList.toggle("panel-stats", !!city);
     els.panel.classList.remove("hidden");
   }
 
-  // Counts Caltrans-owned parcels by sale status and by use type
-  function renderStats() {
-    const owned = houses.filter(h => h.owned);
+  // "Los Angeles" -> "El Sereno" (CONFIG.places.zoomedNames)
+  function placeName(city) {
+    return (CONFIG.places && CONFIG.places.zoomedNames || {})[city] || city;
+  }
+
+  // Counts Caltrans-owned parcels by sale status and by use type.
+  // list: parcels to count (default all); where: place name for the headline
+  function renderStats(list = houses, where) {
+    const owned = list.filter(h => h.owned);
     const total = owned.length;
-    if (!total) return "<p>No parcel data loaded yet.</p>";
+    if (!total) return "<p>No Caltrans-owned parcels here.</p>";
 
     const group = (field, labels, colorOf) => {
       const counts = {};
@@ -463,32 +579,48 @@
     };
 
     // Sale status uses each family's middle shade; use type uses the "status unknown" shades
-    const bySale = group("sale", CONFIG.saleLabels, k => statusColor(k, "nonresidential"));
-    const byUse = group("use", CONFIG.useLabels, k => statusColor("unknown", k));
-    const others = houses.length - total;
+    const bySale = group("sale", CONFIG.saleLabels, k => statusColor(k));
+    const others = list.length - total;
 
-    return `<div class="stat-total"><span class="stat-big">${total}</span>parcels owned by Caltrans along the route</div>
-      <h3 class="stat-head">By status</h3><div class="stats">${bySale}</div>
-      <h3 class="stat-head">By use</h3><div class="stats">${byUse}</div>
-      ${others ? `<p class="stat-note">Plus ${others} nearby parcels not owned by Caltrans.</p>` : ""}`;
+    return `<div class="stat-total"><span class="stat-big">${total}</span>parcels owned by Caltrans ${where ? "in " + where : "along the route"}</div>
+      <h3 class="stat-head">By status</h3><div class="stats">${bySale}</div>      ${others ? `<p class="stat-note">Plus ${others} nearby parcels not owned by Caltrans.</p>` : ""}`;
   }
 
   // ---------- Map states ----------
   function applyMapState(m, dir) {
     els.map.classList.toggle("blurred", !!m.blur);
     els.map.classList.toggle("dimmed", !!m.dim);
-    routeLayer.setStyle(routeStyle(m.route || "solid"));
+    const draw = m.route === "draw";
+    routeLayer.setStyle(routeStyle(draw ? "solid" : m.route || "solid"));
+    if (draw && dir > 0) animateRoute(CONFIG.routeDrawDuration || 1.8);
+    else stopRouteAnimation();
     els.legend.classList.toggle("hidden", !m.legend);
 
     dottedNotOwned = !!m.dottedNotOwned;
+    zoomedOut = !m.view || m.view === "overview";
+    hideNotOwned = !!m.hideNotOwned;
+    photosOn = m.photos === "side" ? "side" : !!m.photos;
+    endNamesOn = !!m.endNames;
+    els.legend.classList.toggle("no-not-owned", hideNotOwned);
+    els.legend.classList.toggle("legend-right", m.view === "city");
     showPlaceLabels(m.view !== "slider");
     if (m.view === "slider") {
       startSlider(m, dir);
     } else {
       deactivateSlider();
       applyHouses(m.houses, 0);
-      map.flyToBounds(overviewBounds, { padding: CONFIG.overviewPadding, duration: CONFIG.flyDuration });
+      const target = m.view === "city" ? cityBounds(m.city) : overviewBounds;
+      // Extra left padding so the city's parcels aren't hidden behind the stats panel
+      const pad = m.view === "city" ? { paddingTopLeft: [460, 15], paddingBottomRight: [280, 15] } : { padding: CONFIG.overviewPadding };
+      map.flyToBounds(target, { ...pad, duration: CONFIG.flyDuration });
     }
+  }
+
+  // Bounds of all parcels in a city (falls back to the whole route)
+  function cityBounds(city) {
+    const b = L.latLngBounds([]);
+    for (const h of houses) if (h.city === city) b.extend(h.layer.getBounds ? h.layer.getBounds() : h.layer.getLatLng());
+    return b.isValid() ? b : overviewBounds;
   }
 
   function startSlider(m, dir) {
@@ -501,6 +633,8 @@
     els.sliderWrap.classList.remove("hidden");
     applyHouses(sliderMode, startFrac);
     updatePlace(startFrac);
+    closePhoto();
+    updatePhotos(startFrac);
 
     const token = ++flightToken;
     const enable = () => {
@@ -518,6 +652,7 @@
     flightToken++;
     els.sliderWrap.classList.add("hidden");
     hidePlace();
+    closePhoto();
   }
 
   function onSlider() {
@@ -526,6 +661,7 @@
     map.setView(pointAt(f), CONFIG.slider.zoom, { animate: false });
     applyHouses(sliderMode, f);
     updatePlace(f);
+    updatePhotos(f);
     if (f >= 1 && !completed.has(current)) {
       completed.add(current);
       updateNav();
